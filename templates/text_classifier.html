@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Classification - ML Web Deployment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📝 Text Classification</h1>
+            <p class="subtitle">Enter text to classify using your trained model</p>
+            <nav>
+                <a href="/">Image Classifier</a>
+                <a href="/text-classifier" class="active">Text Classifier</a>
+            </nav>
+        </header>
+
+        <!-- Model Status -->
+        <div class="status-card">
+            {% if model_loaded %}
+            <div class="status-indicator success">
+                <span class="indicator-dot"></span>
+                <span>Model Loaded Successfully</span>
+            </div>
+            {% else %}
+            <div class="status-indicator error">
+                <span class="indicator-dot"></span>
+                <span>Model Not Found - Please add your text model to the 'models' folder</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="text-input-section">
+                <textarea 
+                    id="textInput" 
+                    placeholder="Enter your text here for classification..."
+                    rows="8"
+                ></textarea>
+
+                <button class="btn btn-primary" id="classifyBtn">
+                    <span id="btnText">Classify Text</span>
+                    <span class="spinner" id="spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>Classification Results</h2>
+                
+                <div class="result-card main-result">
+                    <div class="result-label">Predicted Class</div>
+                    <div class="result-value" id="predictedClass">-</div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceBar"></div>
+                    </div>
+                    <div class="confidence-text">
+                        Confidence: <span id="confidenceValue">0%</span>
+                    </div>
+                </div>
+
+                <div class="all-predictions">
+                    <h3>All Class Probabilities</h3>
+                    <div id="allPredictions"></div>
+                </div>
+            </div>
+
+            <!-- Error Display -->
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📋 How to Use</h3>
+            <ol>
+                <li><strong>Train your model</strong> in Google Colab using RNN/LSTM</li>
+                <li><strong>Save the model</strong> as <code>text_model.h5</code></li>
+                <li><strong>Place the file</strong> in the <code>models/</code> folder</li>
+                <li><strong>Update preprocessing</strong> in <code>app.py</code> to match your training</li>
+                <li><strong>Enter text</strong> above and click "Classify Text"</li>
+            </ol>
+            <div class="note">
+                <strong>Note:</strong> You need to customize the text preprocessing in <code>app.py</code> 
+                based on your training (tokenization, padding, etc.)
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>ML Web Deployment Template | Built for Students</p>
+        </footer>
+    </div>
+
+    <script>
+        // Text Classification JavaScript
+        const textInput = document.getElementById('textInput');
+        const classifyBtn = document.getElementById('classifyBtn');
+        const resultsSection = document.getElementById('resultsSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const spinner = document.getElementById('spinner');
+        const btnText = document.getElementById('btnText');
+
+        classifyBtn.addEventListener('click', classifyText);
+
+        async function classifyText() {
+            const text = textInput.value.trim();
+            
+            if (!text) {
+                showError('Please enter some text to classify');
+                return;
+            }
+
+            // Show loading state
+            classifyBtn.disabled = true;
+            spinner.style.display = 'inline-block';
+            btnText.textContent = 'Classifying...';
+            hideError();
+            resultsSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict-text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    displayResults(data);
+                } else {
+                    showError(data.error || 'Classification failed');
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                // Reset button state
+                classifyBtn.disabled = false;
+                spinner.style.display = 'none';
+                btnText.textContent = 'Classify Text';
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('predictedClass').textContent = data.predicted_class;
+            document.getElementById('confidenceValue').textContent = 
+                (data.confidence * 100).toFixed(2) + '%';
+            document.getElementById('confidenceBar').style.width = 
+                (data.confidence * 100) + '%';
+
+            // Display all predictions
+            const allPredictionsDiv = document.getElementById('allPredictions');
+            allPredictionsDiv.innerHTML = '';
+
+            for (const [className, probability] of Object.entries(data.all_predictions)) {
+                const predItem = document.createElement('div');
+                predItem.className = 'prediction-item';
+                predItem.innerHTML = `
+                    <div class="pred-label">${className}</div>
+                    <div class="pred-bar">
+                        <div class="pred-fill" style="width: ${probability * 100}%"></div>
+                    </div>
+                    <div class="pred-value">${(probability * 100).toFixed(2)}%</div>
+                `;
+                allPredictionsDiv.appendChild(predItem);
+            }
+
+            resultsSection.style.display = 'block';
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            resultsSection.style.display = 'none';
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>

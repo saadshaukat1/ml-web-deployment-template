@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Classification - ML Web Deployment</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🖼️ Image Classification</h1>
+            <p class="subtitle">Upload an image to classify using your trained model</p>
+            <nav>
+                <a href="/" class="active">Image Classifier</a>
+                <a href="/text-classifier">Text Classifier</a>
+            </nav>
+        </header>
+
+        <!-- Model Status -->
+        <div class="status-card">
+            {% if model_loaded %}
+            <div class="status-indicator success">
+                <span class="indicator-dot"></span>
+                <span>Model Loaded Successfully</span>
+            </div>
+            {% else %}
+            <div class="status-indicator error">
+                <span class="indicator-dot"></span>
+                <span>Model Not Found - Please add your model to the 'models' folder</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Upload Section -->
+            <div class="upload-section">
+                <div class="upload-box" id="uploadBox">
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <h3>Click to upload or drag and drop</h3>
+                        <p>PNG, JPG, JPEG, GIF, BMP (MAX. 16MB)</p>
+                    </div>
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImg" src="" alt="Preview">
+                        <button class="remove-btn" id="removeBtn">✕</button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="predictBtn" disabled>
+                    <span id="btnText">Predict</span>
+                    <span class="spinner" id="spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <h2>Prediction Results</h2>
+                
+                <div class="result-card main-result">
+                    <div class="result-label">Predicted Class</div>
+                    <div class="result-value" id="predictedClass">-</div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidenceBar"></div>
+                    </div>
+                    <div class="confidence-text">
+                        Confidence: <span id="confidenceValue">0%</span>
+                    </div>
+                </div>
+
+                <div class="all-predictions">
+                    <h3>All Class Probabilities</h3>
+                    <div id="allPredictions"></div>
+                </div>
+            </div>
+
+            <!-- Error Display -->
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📋 How to Use</h3>
+            <ol>
+                <li><strong>Train your model</strong> in Google Colab using CNN</li>
+                <li><strong>Save the model</strong> as <code>image_model.h5</code></li>
+                <li><strong>Place the file</strong> in the <code>models/</code> folder</li>
+                <li><strong>Update classes</strong> in <code>app.py</code> to match your training labels</li>
+                <li><strong>Upload an image</strong> above and click "Predict"</li>
+            </ol>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>ML Web Deployment Template | Built for Students</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
