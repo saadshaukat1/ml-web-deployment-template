@@ -69,11 +69,17 @@ model.save('my_text_model.h5')
 
 ### Step 2: Setup Local Environment
 
-1. Install Python 3.8 or higher
-2. Install dependencies:
+1. Install a supported Python version for the pinned TensorFlow (recommended: Python 3.10 or 3.11). TensorFlow 2.15.0 does NOT provide wheels for Python 3.13 yet, so using 3.13 will cause an installation error.
+2. Create and activate a virtual environment (Windows example):
+   ```bash
+   py -3.11 -m venv .venv
+   .venv\Scripts\activate
+   ```
+3. Install dependencies:
    ```bash
    pip install -r requirements.txt
    ```
+   If you must stay on Python 3.13, change the TensorFlow/Keras pins in `requirements.txt` (see "Python Version Compatibility" section below) before installing.
 
 ### Step 3: Add Your Trained Model
 
@@ -156,6 +162,50 @@ IMG_SIZE = (224, 224)  # Change to your model's input size
 ```bash
 python app.py --port 5001
 ```
+
+## Python Version Compatibility
+
+The current `requirements.txt` pins:
+```
+tensorflow==2.15.0
+keras==2.15.0
+```
+TensorFlow 2.15.0 wheels are published only for earlier Python versions (<= 3.12). On Python 3.13 you will see:
+```
+ERROR: Could not find a version that satisfies the requirement tensorflow==2.15.0
+```
+
+### Option A (Recommended): Use Python 3.10 or 3.11
+Keep the existing requirements and install with a compatible interpreter.
+```bash
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Option B: Stay on Python 3.13
+Upgrade TensorFlow and adjust Keras (TensorFlow 2.20+ bundles Keras 3). Edit `requirements.txt`:
+```
+flask==3.0.0
+tensorflow==2.20.0
+# Remove explicit keras pin (or set keras>=3 if really needed)
+pillow==10.1.0
+numpy==1.24.3
+werkzeug==3.0.1
+```
+Then install:
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+Test your app because some Keras 3 API differences may require minor code updates.
+
+### Verifying TensorFlow Install
+After installation, run:
+```bash
+python -c "import tensorflow as tf; print(tf.__version__)"
+```
+Ensure the printed version matches the one you expect (2.15.0 for Option A, 2.20.0 for Option B).
 
 ## Tips for Students
 

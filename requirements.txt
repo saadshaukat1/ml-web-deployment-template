@@ -1,3 +1,5 @@
+# Requires Python 3.10 or 3.11 (TensorFlow 2.15.0 wheels not published for 3.13 yet)
+# Tested on Windows with Python 3.11.x
 flask==3.0.0
 tensorflow==2.15.0
 keras==2.15.0
